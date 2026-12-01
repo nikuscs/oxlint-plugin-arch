@@ -22,6 +22,7 @@ export type CommentsMemberNode =
   | ESTree.TSCallSignatureDeclaration
   | ESTree.TSConstructSignatureDeclaration
   | ESTree.ObjectProperty
+  | ESTree.ObjectMethodProperty
   | ESTree.BindingProperty
   | ESTree.AssignmentTargetProperty
   | ESTree.SpreadElement
