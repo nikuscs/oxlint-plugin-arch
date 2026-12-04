@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.10
+
+- `arch/naming-imports`: `--fix` renames a misnamed default or namespace import and every use of it in the file, when the entry allows one name and the file does not use that name yet.
+
 ## 0.13.9
 
 - `arch/code-paired-call`: dotted names in `when` and `require` (`rpcErrors.message`) match the receiver and method (resolving aliased receiver imports), so `rpcErrors.message(...)` satisfies a pair without letting unrelated `.message(...)` calls through.
