@@ -12,7 +12,7 @@ import * as Payments from '@scope/kit-payments'
 import * as PaymentsKit from '@scope/kit-payments'
 ```
 
-Placeholders in `source` capture one path segment each; `{Package}` is the capture in PascalCase, `{package}` in camelCase and `{PACKAGE}` in constant case. The first entry whose `source` matches wins, so write the more specific one first. `import type {} from '…'` and side-effect imports have no name and pass.
+Placeholders in `source` capture one path segment each; `{Package}` is the capture in PascalCase, `{package}` in camelCase and `{PACKAGE}` in constant case. The first entry whose `source` matches wins, so write the more specific one first. When an entry allows one name and the file does not use it yet, `--fix` renames the import and every use of it in the file. `import type {} from '…'` and side-effect imports have no name and pass.
 
 | Entry key | Type | Default | |
 | --- | --- | --- | --- |

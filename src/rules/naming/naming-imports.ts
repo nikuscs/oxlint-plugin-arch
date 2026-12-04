@@ -2,6 +2,7 @@ import { defineRule } from '@oxlint/plugins'
 import { namingCaptures, namingCaptureSchemaProperties, namingExpand, namingTemplatePattern } from '../../utils/naming.utils.ts'
 import { optionsFirst, optionsMessage, optionsPatterns, optionsPatternSchema } from '../../utils/options.utils.ts'
 import type { NamingImportsCompiled, NamingImportsOptions } from '../../types/naming.types.ts'
+import type { ESTree, Fixer, Variable } from '@oxlint/plugins'
 
 function namingImportsNames(entry: NamingImportsCompiled, captures: Record<string, string>): string[] {
   const dropped = Object.entries(captures).map(([key, value]) => [key, entry.drop.reduce((text, drop) => text.replace(drop, ''), value)])
@@ -9,9 +10,26 @@ function namingImportsNames(entry: NamingImportsCompiled, captures: Record<strin
   return entry.names.map((template) => namingExpand(template, Object.fromEntries(dropped), true))
 }
 
+function namingImportsTaken(variables: Variable[], name: string): boolean {
+  return variables.some(({ scope }) => scope.set.has(name) || scope.through.some(({ identifier }) => identifier.name === name))
+}
+
+function namingImportsFix(specifier: ESTree.ImportDefaultSpecifier | ESTree.ImportNamespaceSpecifier, variables: Variable[], names: string[]) {
+  const [name] = names
+
+  if (names.length !== 1 || namingImportsTaken(variables, name)) {
+    return {}
+  }
+
+  const identifiers = [specifier.local, ...variables.flatMap(({ references }) => references.map(({ identifier }) => identifier))]
+
+  return { fix: (fixer: Fixer) => identifiers.map((identifier) => fixer.replaceText(identifier, name)) }
+}
+
 export const namingImports = defineRule({
   meta: {
     type: 'problem',
+    fixable: 'code',
     schema: [
       {
         type: 'object',
@@ -97,6 +115,7 @@ export const namingImports = defineRule({
                 node: specifier,
                 messageId: 'name',
                 data: { source, expected, actual: specifier.local.name, message: entry.message },
+                ...namingImportsFix(specifier, context.sourceCode.getDeclaredVariables(specifier), names),
               })
             }
           }
