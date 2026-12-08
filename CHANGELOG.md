@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.11
 
 - `arch/layout-pipe`: new `allow` option. A pipe whose every step is a plain reference matching an allowed dotted name (`*` matches any text, e.g. `*.declared`) is not reported after a multi-line call. Call steps and other references still report.
 
