@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `arch/layout-pipe`: new `allow` option. A pipe whose every step is a plain reference matching an allowed dotted name (`*` matches any text, e.g. `*.declared`) is not reported after a multi-line call. Call steps and other references still report.
+
 ## 0.13.10
 
 - `arch/naming-imports`: `--fix` renames a misnamed default or namespace import and every use of it in the file, when the entry allows one name and the file does not use that name yet.

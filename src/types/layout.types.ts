@@ -74,6 +74,7 @@ export type LayoutPaddingKind = 'variable' | 'block' | 'control' | 'return' | 'o
 
 export interface LayoutPipeOptions {
   methods?: string[]
+  allow?: string[]
 }
 
 export interface LayoutTypeArgumentsOptions {

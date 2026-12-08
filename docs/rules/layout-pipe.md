@@ -23,8 +23,10 @@ user.pipe(retry(policy))
 | Option | Type | Default | |
 | --- | --- | --- | --- |
 | `methods` | `string[]` | `['pipe']` | Method names that count as a pipe. Replaces the default |
+| `allow` | `string[]` | `[]` | Dotted names (`*` matches any text) a pipe may take as plain references, with no call, so `load({…}).pipe(Kit.declared)` stays on one line after a multi-line call. Every step must match |
 
 ```ts
 'arch/layout-pipe': 'error'
 'arch/layout-pipe': ['error', { methods: ['pipe', 'chain'] }]
+'arch/layout-pipe': ['error', { allow: ['*.declared'] }]
 ```
