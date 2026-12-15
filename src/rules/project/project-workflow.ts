@@ -100,7 +100,7 @@ function projectWorkflowProblems({ root, file, uses, permissions }: ProjectTypes
   const [job, node] = caller
   const granting = (node.value instanceof Map ? node.value.get('permissions') : undefined) ?? workflow.get('permissions')
 
-  return Object.entries(permissions).flatMap(([scope, value]) => (granting?.value instanceof Map && granting.value.get(scope)?.value === value
+  return Object.entries(permissions).flatMap(([scope, value]) => (granting?.value === `${value}-all` || (granting?.value instanceof Map && granting.value.get(scope)?.value === value)
     ? []
     : [{ messageId: 'permission', data: { at: `${file}:${granting?.line ?? node.line}`, job, uses, scope, value } }]))
 }

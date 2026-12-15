@@ -51,6 +51,13 @@ describe('arch/project-workflow', () => {
       files: { '.github/workflows/ci.yml': workflow('', 'permissions:\n  contents: read\n  statuses: read') },
       options,
     },
+    {
+      name: 'read-all grants read to every scope',
+      filename: 'oxlint.config.ts',
+      code: 'export default {}',
+      files: { '.github/workflows/ci.yml': workflow('    permissions: read-all') },
+      options,
+    },
     { name: 'an absent file reports nothing', filename: 'oxlint.config.ts', code: 'export default {}', files: {}, options },
     {
       name: 'no job calls the workflow',

@@ -17,7 +17,7 @@ jobs:
     permissions: { contents: read, statuses: read }
 ```
 
-The job's own `permissions:` count, or the workflow's top-level ones when the job has none. The file is read as block YAML: mappings by indentation, flow mappings (`{ a: read }`), quotes and comments; sequences and block scalars (`run: |`) are skipped. Enable it on one file, such as `oxlint.config.ts`: it reports there once per problem, each message starting with the real `file:line`. No `file` on disk reports nothing.
+The job's own `permissions:` count, or the workflow's top-level ones when the job has none; `read-all` grants every scope `read`, and `write-all` every scope `write`. The file is read as block YAML: mappings by indentation, flow mappings (`{ a: read }`), quotes and comments; sequences and block scalars (`run: |`) are skipped. Enable it on one file, such as `oxlint.config.ts`: it reports there once per problem, each message starting with the real `file:line`. No `file` on disk reports nothing.
 
 | Option | Type | Default | |
 | --- | --- | --- | --- |
