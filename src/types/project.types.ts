@@ -41,6 +41,10 @@ export interface ProjectWorkflowNode {
   value: string | Map<string, ProjectWorkflowNode>
 }
 
+export interface ProjectWorkflowCursor {
+  index: number
+}
+
 export interface ProjectWorkflowLine {
   line: number
   indent: number
