@@ -78,6 +78,12 @@ import { namingKeys } from './rules/naming/naming-keys.ts'
 import { namingLabels } from './rules/naming/naming-labels.ts'
 import { namingPairs } from './rules/naming/naming-pairs.ts'
 import { namingTypes } from './rules/naming/naming-types.ts'
+import { projectCatalog } from './rules/project/project-catalog.ts'
+import { projectConsumers } from './rules/project/project-consumers.ts'
+import { projectEnv } from './rules/project/project-env.ts'
+import { projectReferences } from './rules/project/project-references.ts'
+import { projectTemplate } from './rules/project/project-template.ts'
+import { projectWorkflow } from './rules/project/project-workflow.ts'
 import { project } from './rules/project/project.ts'
 import { reactDynamicClasses } from './rules/react/react-dynamic-classes.ts'
 import { reactEmptyEffect } from './rules/react/react-empty-effect.ts'
@@ -185,6 +191,12 @@ export default eslintCompatPlugin({
     'naming-pairs': namingPairs,
     'naming-types': namingTypes,
     project,
+    'project-catalog': projectCatalog,
+    'project-consumers': projectConsumers,
+    'project-env': projectEnv,
+    'project-references': projectReferences,
+    'project-template': projectTemplate,
+    'project-workflow': projectWorkflow,
     'react-dynamic-classes': reactDynamicClasses,
     'react-empty-effect': reactEmptyEffect,
     'react-memo': reactMemo,
