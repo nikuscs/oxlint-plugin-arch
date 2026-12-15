@@ -1,7 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { optionsFirst } from '../../utils/options.utils.ts'
+import { optionsAll } from '../../utils/options.utils.ts'
 import type * as ProjectTypes from '../../types/project.types.ts'
 
 function projectEnvRead(root: string, file: string): string[] | undefined {
@@ -93,8 +93,9 @@ function projectEnvProblems({ root, file, first, copies = [] }: ProjectTypes.Pro
 export const projectEnv = defineRule({
   meta: {
     type: 'problem',
-    schema: [
-      {
+    schema: {
+      type: 'array',
+      items: {
         type: 'object',
         additionalProperties: false,
         properties: {
@@ -105,7 +106,7 @@ export const projectEnv = defineRule({
         },
         required: ['root', 'file'],
       },
-    ],
+    },
     messages: {
       blankTwice: '{{at}} two blank lines in a row; keep one.',
       blankInside: '{{at}} a blank line inside a group; delete it, or start a new group after it with a "# Name" header.',
@@ -124,7 +125,7 @@ export const projectEnv = defineRule({
   createOnce(context) {
     return {
       Program() {
-        for (const { messageId, data } of projectEnvProblems(optionsFirst<ProjectTypes.ProjectEnvOptions>(context))) {
+        for (const { messageId, data } of optionsAll<ProjectTypes.ProjectEnvOptions>(context).flatMap(projectEnvProblems)) {
           context.report({
             loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
             messageId,

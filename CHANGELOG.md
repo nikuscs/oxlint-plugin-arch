@@ -5,6 +5,10 @@
 - Sentences: `oxlint-plugin-arch/standard` exports `forbidden`, `required`, `only`, `exactly`, `listed`, `allowed`, `optional` and the nouns `imports`, `calls`, `keys`, `exports`, `files`, `syntax`, `json`, `lines`, `rule`; `preset({ rules, stack })` runs them ([docs/standard.md](docs/standard.md)).
 - `arch/standard` runs the sentences about code on every source file; `arch/project` runs the ones about JSON, text lines and files on `oxlint.config.ts`.
 - `arch/project-catalog`, `arch/project-workflow`, `arch/project-env`, `arch/project-template`, `arch/project-references` and `arch/project-consumers` check catalogs, the calling CI job, env examples, Markdown templates and references, and exports nobody or one component uses.
+- Sentences: `required(rule('arch/project-<check>', options)).in(file)` runs a file check (`catalog`, `env`, `references`, `template`, `workflow`) on `oxlint.config.ts` with `root` and `file` filled in, one option object per sentence; `arch/project-*` rules placed in a folder get the preset's `root`.
+- `arch/project-catalog`, `arch/project-env`, `arch/project-references`, `arch/project-template` and `arch/project-workflow` take several option objects, one per checked file.
+- `arch/project-template` names the template as its option gives it, not as a path relative to the root.
+- `listed(files(…))` also passes a quoted string that ends in the file's path below the noun's fixed folder (`route('index.tsx')`, `'#server/migrations/0001.ts'`); `optional(calls(…)).in(folder)` lifts a `listed(calls(…))` sentence in any folder.
 
 ## 0.13.11
 

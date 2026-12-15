@@ -7,6 +7,7 @@ import {
   standardJsonParse,
   standardJsonPath,
   standardJsonSelect,
+  standardNamed,
   standardPatternTest,
   standardPlaceMatch,
   standardRead,
@@ -18,14 +19,6 @@ import type * as StandardTypes from '../../types/standard.types.ts'
 
 function projectLifted(sentence: StandardTypes.StandardCodeSentence, file: string): StandardTypes.StandardExemption[] {
   return sentence.exemptions.filter((exemption) => standardPlaceMatch(exemption.place, file) !== null)
-}
-
-function projectNamed(text: string, file: string, list: string): boolean {
-  const folder = list.includes('/') ? list.slice(0, list.lastIndexOf('/')) : ''
-  const from = folder !== '' && file.startsWith(`${folder}/`) ? file.slice(folder.length + 1) : file
-  const bare = from.replace(/\.[^./]+$/, '')
-
-  return [from, `./${from}`, bare, `./${bare}`].some((entry) => text.includes(`"${entry}"`) || text.includes(`'${entry}'`) || text.includes(`\`${entry}\``))
 }
 
 function projectFiles(root: string, sentence: StandardTypes.StandardCodeSentence, say: (text: string) => void): void {
@@ -40,7 +33,7 @@ function projectFiles(root: string, sentence: StandardTypes.StandardCodeSentence
         const text = standardRead(join(root, place.file))
 
         for (const file of standardFiles(root, name)) {
-          if (text !== undefined && !projectNamed(text, file, place.file)) {
+          if (text !== undefined && !standardNamed(text, file, place.file, name)) {
             say(`${place.file} must list ${file}.${end}`)
           }
         }

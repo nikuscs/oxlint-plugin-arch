@@ -14,7 +14,7 @@ Checks the root `package.json` and the workspace manifests it declares against e
 { "dependencies": { "effect": "catalog:", "kysely": "catalog:", "@app/ui": "workspace:*" } }
 ```
 
-The default catalog is `catalog` or `workspaces.catalog`; named catalogs (`catalogs`, `workspaces.catalogs`) are read by `catalog:<name>`. Workspaces are the `workspaces` globs (or `workspaces.packages`); a `!` glob excludes. Enable it on one file, such as `oxlint.config.ts`: it reports there once per problem, each message starting with the real `file:line`. No `file` on disk reports nothing.
+The default catalog is `catalog` or `workspaces.catalog`; named catalogs (`catalogs`, `workspaces.catalogs`) are read by `catalog:<name>`. Workspaces are the `workspaces` globs (or `workspaces.packages`); a `!` glob excludes. Enable it on one file, such as `oxlint.config.ts`: it reports there once per problem, each message starting with the real `file:line`. Each option object checks its own `file`; the preset writes them from `required(rule(id, options)).in(file)` sentences ([standard.md](../standard.md)). No `file` on disk reports nothing.
 
 | Option | Type | Default | |
 | --- | --- | --- | --- |

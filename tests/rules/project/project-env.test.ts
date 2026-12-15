@@ -23,6 +23,14 @@ describe('arch/project-env', () => {
       options: { root: '<root>', file: '.env.example' },
     },
     {
+      name: 'each option object checks its own file',
+      filename: 'oxlint.config.ts',
+      code: 'export default {}',
+      files: { '.env.example': example, 'web/.env.example': '# Server\nPORT=\n' },
+      options: [options, { root: '<root>', file: 'web/.env.example', first: '# App' }],
+      errors: ['web/.env.example:1 the first group must be "# App"; start the file with it.'],
+    },
+    {
       name: 'a wrong first group',
       filename: 'oxlint.config.ts',
       code: 'export default {}',

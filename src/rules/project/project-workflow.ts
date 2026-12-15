@@ -1,7 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { optionsFirst } from '../../utils/options.utils.ts'
+import { optionsAll } from '../../utils/options.utils.ts'
 import type * as ProjectTypes from '../../types/project.types.ts'
 
 function projectWorkflowUnquote(text: string): string {
@@ -108,8 +108,9 @@ function projectWorkflowProblems({ root, file, uses, permissions }: ProjectTypes
 export const projectWorkflow = defineRule({
   meta: {
     type: 'problem',
-    schema: [
-      {
+    schema: {
+      type: 'array',
+      items: {
         type: 'object',
         additionalProperties: false,
         properties: {
@@ -120,7 +121,7 @@ export const projectWorkflow = defineRule({
         },
         required: ['root', 'file', 'uses', 'permissions'],
       },
-    ],
+    },
     messages: {
       caller: '{{at}} no job calls {{uses}}; add a job with "uses: {{uses}}@<ref>".',
       permission: '{{at}} the job "{{job}}" calling {{uses}} does not grant "{{scope}}: {{value}}"; add it to its permissions.',
@@ -129,7 +130,7 @@ export const projectWorkflow = defineRule({
   createOnce(context) {
     return {
       Program() {
-        for (const { messageId, data } of projectWorkflowProblems(optionsFirst<ProjectTypes.ProjectWorkflowOptions>(context))) {
+        for (const { messageId, data } of optionsAll<ProjectTypes.ProjectWorkflowOptions>(context).flatMap(projectWorkflowProblems)) {
           context.report({
             loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
             messageId,

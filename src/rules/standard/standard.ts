@@ -1,10 +1,10 @@
 import { defineRule } from '@oxlint/plugins'
-import { dirname, join, posix, relative } from 'node:path'
+import { join, posix, relative } from 'node:path'
 import { boundariesLiteralSource, boundariesMemberName } from '../../utils/boundaries.utils.ts'
 import { declarationsPropertyName } from '../../utils/declarations.utils.ts'
 import { exportsCollect } from '../../utils/exports.utils.ts'
 import { optionsFirst } from '../../utils/options.utils.ts'
-import { standardFiles, standardFill, standardGlob, standardPlaceLabel, standardPlaceMatch, standardRead, standardReport } from '../../utils/standard.utils.ts'
+import { standardFiles, standardFill, standardGlob, standardNamed, standardPlaceLabel, standardPlaceMatch, standardRead, standardReport } from '../../utils/standard.utils.ts'
 import type * as StandardTypes from '../../types/standard.types.ts'
 import type { ESTree } from '@oxlint/plugins'
 
@@ -200,13 +200,6 @@ function standardExportRoots(program: ESTree.Program, names: string[]): ESTree.N
   })
 }
 
-function standardNamed(text: string, file: string, list: string): boolean {
-  const from = relative(dirname(list), file).replaceAll('\\', '/')
-  const bare = from.replace(/\.[^./]+$/, '')
-
-  return [from, `./${from}`, bare, `./${bare}`].some((entry) => text.includes(`'${entry}'`) || text.includes(`"${entry}"`) || text.includes(`\`${entry}\``))
-}
-
 export const standard = defineRule({
   meta: {
     type: 'problem',
@@ -370,7 +363,7 @@ export const standard = defineRule({
           const text = standardRead(join(root, item.place.file))
           const listedKey = text === undefined || new RegExp(`(?:^|[^\\w])${key.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[^\\w]|$)`, 'm').test(text)
 
-          if (!listedKey && !standardExempt(item, key, path)) {
+          if (!listedKey && ![key, ...standardThing(item).names].some((name) => standardExempt(item, name, path))) {
             report(call, `'${key}', read here, is not listed in ${item.place.file}.${standardEnd(item)}`)
           }
         }
@@ -418,8 +411,8 @@ export const standard = defineRule({
       for (const item of active.filter((entry) => standardThing(entry).kind === 'files' && entry.sentence.verb === 'listed')) {
         const text = context.sourceCode.text
 
-        for (const file of standardThing(item).names.flatMap((pattern) => standardFiles(root, pattern))) {
-          if (!standardNamed(text, file, path) && !standardExempt(item, file, path)) {
+        for (const [pattern, file] of standardThing(item).names.flatMap((name) => standardFiles(root, name).map((found) => [name, found] as const))) {
+          if (!standardNamed(text, file, path, pattern) && !standardExempt(item, file, path)) {
             report(program, `${path} must list ${file}.${standardEnd(item)}`)
           }
         }

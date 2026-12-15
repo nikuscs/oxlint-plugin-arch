@@ -77,6 +77,7 @@ A place is a folder or a file glob relative to `root`: `src`, `src/domains/*/*.t
 | `imports`, `calls`, `keys`, `exports`, `syntax`, `files` naming the linted file (`forbidden`, `only`, the upper bound of `exactly`), `listed` into a source file | [`arch/standard`](rules/standard.md), every source file | the line to fix |
 | `json`, `lines`, `files` that must exist, `listed` into another file | [`arch/project`](rules/project.md), `oxlint.config.ts` | `oxlint.config.ts:1:1`, the real `file:line` first in the message |
 | `rule(id)` | that rule, in the place | where that rule reports |
+| `rule('arch/project-<check>')` of a file check (`catalog`, `env`, `references`, `template`, `workflow`) | that rule on `oxlint.config.ts`, with `root` and `file` set to the place | `oxlint.config.ts:1:1`, the real `file:line` first |
 
 Lint `oxlint.config.ts` itself for the project sentences to run (`oxlint oxlint.config.ts`); `config` names another file.
 
@@ -89,4 +90,5 @@ Lint `oxlint.config.ts` itself for the project sentences to run (`oxlint oxlint.
 - **`keys` are checked on every matching call in the file,** on its one object argument; a spread or a second object is reported as uncheckable. Keys say which options exist, never what they hold.
 - **`json`:** `only(json(p).is(v))` says every value at `p` is one of `v`; `required(json(p))` says each literal path exists, with `.is(v)` that its value (or an item of its array) is `v`. `sorted` and `same` judge the selected entries together. A key written twice in one object always fails. A path splits on dots; a key holding one goes in brackets, `scripts[lint:root]`.
 - **Absent files:** a `json` or `lines` sentence skips a file that does not exist; `required(files(…))` reports it.
-- **`listed`** looks for the file's path relative to the list file, quoted, with or without `./` and its extension; `listed(calls(…)).in(F)` looks for the call's first string argument as a word of F.
+- **`listed`** looks for a quoted string that ends in the file's path, relative to the list file or to the noun's folder before its first glob, with or without its extension: `listed(files('src/routes/**/*.tsx')).in('src/app/routes.ts')` passes `route('index.tsx')` and `import '#src/routes/index.tsx'`. `listed(calls(…)).in(F)` looks for the call's first string argument as a word of F; its calls are read in every file, so `optional(calls(…)).in(P)` lifts it in any folder P.
+- **File checks:** `required(rule('arch/project-env', { first: '# App' })).in('.env.example')` checks `.env.example`; several sentences of one check become one option object each, and `allowed(rule(id)).in(P)` drops those whose file is in P.

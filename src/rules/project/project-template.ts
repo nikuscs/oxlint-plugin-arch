@@ -1,8 +1,8 @@
 import { defineRule } from '@oxlint/plugins'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, resolve } from 'node:path'
-import { optionsEscape, optionsFirst } from '../../utils/options.utils.ts'
+import { join, resolve } from 'node:path'
+import { optionsAll, optionsEscape } from '../../utils/options.utils.ts'
 import type * as ProjectTypes from '../../types/project.types.ts'
 
 function projectTemplateHeadings(text: string, block: RegExp): ProjectTypes.ProjectTemplateHeading[] {
@@ -45,7 +45,7 @@ function projectTemplateProblems({ root, file, template, block = 'kit:agents' }:
   const own = new Map(actual.map(({ text, line }) => [text, line]))
   const kept = actual.filter(({ text }) => wanted.has(text))
   const ordered = expected.filter(({ text }) => own.has(text))
-  const data = { template: relative(root, path), block }
+  const data = { template, block }
   const at = (line: number) => ({ ...data, at: `${file}:${line}` })
   const ownBlock = marked.exec(content)
   const modelBlock = marked.exec(model)?.at(0)
@@ -85,8 +85,9 @@ function projectTemplateProblems({ root, file, template, block = 'kit:agents' }:
 export const projectTemplate = defineRule({
   meta: {
     type: 'problem',
-    schema: [
-      {
+    schema: {
+      type: 'array',
+      items: {
         type: 'object',
         additionalProperties: false,
         properties: {
@@ -97,7 +98,7 @@ export const projectTemplate = defineRule({
         },
         required: ['root', 'file', 'template'],
       },
-    ],
+    },
     messages: {
       template: '{{at}} the template "{{template}}" is not a file under the root or an installed module; fix the template option or install it.',
       missing: '{{at}} lacks the heading "## {{heading}}"; add it where {{template}} has it.',
@@ -110,7 +111,7 @@ export const projectTemplate = defineRule({
   createOnce(context) {
     return {
       Program() {
-        for (const { messageId, data } of projectTemplateProblems(optionsFirst<ProjectTypes.ProjectTemplateOptions>(context))) {
+        for (const { messageId, data } of optionsAll<ProjectTypes.ProjectTemplateOptions>(context).flatMap(projectTemplateProblems)) {
           context.report({
             loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
             messageId,

@@ -274,12 +274,26 @@ describe('arch/standard', () => {
       errors: ["'MAIL_KEY', read here, is not listed in .env.example."],
     },
     {
+      name: 'a lift skips the calls of a folder',
+      code: "const a = Config.string('HOME')",
+      filename: 'tools/evals.ts',
+      files: { '.env.example': '# App\nAPP_URL=\n' },
+      options: testerSentences([listed(calls('Config.*')).in('.env.example'), optional(calls('Config.*')).in('tools').because('Tools read the machine env.')]),
+    },
+    {
       name: 'a registry that lacks a file fails',
       code: "export * from './order/order.errors.ts'",
       filename: 'contract/errors.ts',
       files: { 'contract/order/order.errors.ts': '', 'contract/user/user.errors.ts': '' },
       options: testerSentences([listed(files('contract/*/*.errors.ts')).in('contract/errors.ts')]),
       errors: ['contract/errors.ts must list contract/user/user.errors.ts.'],
+    },
+    {
+      name: 'a registry may name a file from the glob folder or through an alias',
+      code: "export const routes = [route('index.tsx')]\nimport { a } from '#server/migrations/0001-a.ts'",
+      filename: 'web/application/routes.ts',
+      files: { 'web/routes/index.tsx': '', 'server/migrations/0001-a.ts': '' },
+      options: testerSentences([listed(files(['web/routes/**/*.tsx', 'server/migrations/*.ts'])).in('web/application/routes.ts')]),
     },
     {
       name: 'a sentence for a word the stack lacks is skipped',

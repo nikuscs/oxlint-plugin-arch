@@ -2,6 +2,7 @@ import { existsSync, globSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, matchesGlob, posix } from 'node:path'
 import { standardCompile } from '../standard/standard-compile.ts'
+import { standardPlaceMatch } from '../utils/standard.utils.ts'
 import { backendGroup } from './groups/backend.ts'
 import { basicsGroup } from './groups/basics.ts'
 import { commentsGroup } from './groups/comments.ts'
@@ -337,6 +338,48 @@ function presetPlugins(project: PresetTypes.PresetProject): Pick<OxlintConfig, '
   return { plugins, jsPlugins, settings }
 }
 
+const presetProjectFiles = ['arch/project-catalog', 'arch/project-env', 'arch/project-references', 'arch/project-template', 'arch/project-workflow']
+
+function presetStandardRooted(root: string, entries: ReturnType<typeof standardCompile>['rules']): ReturnType<typeof standardCompile>['rules'] {
+  return entries.map((entry) => (entry.id.startsWith('arch/project-') && entry.options !== undefined ? { ...entry, options: { root, ...entry.options } } : entry))
+}
+
+function presetStandardProjectFiles(
+  root: string,
+  entries: ReturnType<typeof standardCompile>['rules'],
+  level: PresetTypes.PresetLevel,
+): NonNullable<OxlintOverride['rules']> {
+  const rules: NonNullable<OxlintOverride['rules']> = {}
+
+  for (const id of presetProjectFiles) {
+    let checks = entries
+      .filter((entry) => entry.id === id && !entry.lift)
+      .map((entry) => ({ place: entry.place, options: { root, file: entry.place, ...entry.options } }))
+
+    for (const lift of entries.filter((entry) => entry.id === id && entry.lift)) {
+      const lifted = checks.filter((check) => check.place === lift.place || standardPlaceMatch(lift.place, check.place) !== null)
+
+      if (lifted.length === 0) {
+        throw new PresetError(`allowed(rule('${id}')).in('${lift.place}') lifts nothing: no sentence turns ${id} on there.`)
+      }
+
+      checks = checks.flatMap((check) => {
+        if (!lifted.includes(check)) {
+          return [check]
+        }
+
+        return lift.off || lift.options === undefined ? [] : [{ place: check.place, options: { root, file: check.place, ...lift.options } }]
+      })
+    }
+
+    if (checks.length > 0) {
+      rules[id] = [level, ...checks.map((check) => check.options)]
+    }
+  }
+
+  return rules
+}
+
 function presetStandardFolders(root: string, entries: ReturnType<typeof standardCompile>['rules']): PresetTypes.PresetFolders {
   const folders: Record<string, PresetTypes.PresetFolder> = {}
 
@@ -393,7 +436,9 @@ function presetStandardLifts(root: string, config: OxlintConfig, entries: Return
 
 export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
   const compiled = standardCompile(config.rules, config.stack)
-  const ruleFolders = presetStandardFolders(config.root ?? process.cwd(), compiled.rules)
+  const entries = presetStandardRooted(config.root ?? process.cwd(), compiled.rules)
+  const ruleEntries = entries.filter((entry) => !presetProjectFiles.includes(entry.id))
+  const ruleFolders = presetStandardFolders(config.root ?? process.cwd(), ruleEntries)
   const project = presetProject(Object.keys(ruleFolders).length === 0 ? config : { ...config, extends: [{ folders: ruleFolders }, ...(config.extends ?? [])] })
   const [root] = project.scopes
   const level = presetLevel(root)
@@ -437,9 +482,9 @@ export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
     }
   }
 
-  const lifts = presetStandardLiftOverrides(compiled.rules)
+  const lifts = presetStandardLiftOverrides(ruleEntries)
 
-  presetStandardLifts(project.root, { rules: presetSeverity(presetCommonRules, level), overrides }, compiled.rules)
+  presetStandardLifts(project.root, { rules: presetSeverity(presetCommonRules, level), overrides }, ruleEntries)
   overrides.push(...lifts)
 
   if (compiled.code.length > 0) {
@@ -448,6 +493,12 @@ export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
 
   if (compiled.project.length > 0) {
     overrides.push({ files: [config.config ?? 'oxlint.config.ts'], rules: { 'arch/project': [level, { root: project.root, sentences: compiled.project }] } })
+  }
+
+  const projectFiles = presetStandardProjectFiles(project.root, entries, level)
+
+  if (Object.keys(projectFiles).length > 0) {
+    overrides.push({ files: [config.config ?? 'oxlint.config.ts'], rules: projectFiles })
   }
 
   return {

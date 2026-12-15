@@ -1,5 +1,5 @@
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
-import { join, posix } from 'node:path'
+import { dirname, join, posix, relative } from 'node:path'
 import { optionsGlob } from './options.utils.ts'
 import type * as StandardTypes from '../types/standard.types.ts'
 
@@ -91,6 +91,19 @@ export function standardFiles(root: string, pattern: string): string[] {
   return globSync(pattern, { cwd: root, exclude: (name) => posix.basename(name) === 'node_modules' })
     .map((path) => path.replaceAll('\\', '/'))
     .toSorted()
+}
+
+export function standardNamed(text: string, file: string, list: string, pattern: string): boolean {
+  const fixed = pattern.split('/').findIndex((segment) => /[*?{[!]/.test(segment))
+  const base = fixed === -1 ? posix.dirname(pattern) : pattern.split('/').slice(0, fixed).join('/')
+  const paths = [relative(dirname(list), file).replaceAll('\\', '/'), posix.relative(base, file)]
+
+  const entries = paths
+    .flatMap((path) => [path, path.replace(/\.[^./]+$/, '')])
+    .map((entry) => entry.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')
+
+  return new RegExp(`['"\`](?:\\./|[^'"\`\\s]*/)?(?:${entries})['"\`]`).test(text)
 }
 
 export function standardPatternTest(pattern: StandardTypes.StandardPattern, text: string): boolean {

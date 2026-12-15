@@ -1,7 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { optionsEscape, optionsFirst } from '../../utils/options.utils.ts'
+import { optionsAll, optionsEscape } from '../../utils/options.utils.ts'
 import type * as ProjectTypes from '../../types/project.types.ts'
 
 function projectReferencesRead(root: string, file: string): string | undefined {
@@ -95,8 +95,9 @@ function projectReferencesProblems(options: ProjectTypes.ProjectReferencesOption
 export const projectReferences = defineRule({
   meta: {
     type: 'problem',
-    schema: [
-      {
+    schema: {
+      type: 'array',
+      items: {
         type: 'object',
         additionalProperties: false,
         properties: {
@@ -109,7 +110,7 @@ export const projectReferences = defineRule({
         },
         required: ['root', 'file'],
       },
-    ],
+    },
     messages: {
       path: '{{at}} the {{heading}} example `{{path}}` does not exist; fix the path or create the file.',
       symbol: '{{at}} the {{heading}} example `{{path}}#{{symbol}}` names a symbol {{path}} does not declare; fix the name or declare it there.',
@@ -119,7 +120,7 @@ export const projectReferences = defineRule({
   createOnce(context) {
     return {
       Program() {
-        for (const { messageId, data } of projectReferencesProblems(optionsFirst<ProjectTypes.ProjectReferencesOptions>(context))) {
+        for (const { messageId, data } of optionsAll<ProjectTypes.ProjectReferencesOptions>(context).flatMap(projectReferencesProblems)) {
           context.report({
             loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
             messageId,

@@ -78,6 +78,10 @@ function standardThingMatches(lift: StandardTypes.StandardNounData, thing: Stand
   return lift.names.some((name) => thing.names.includes(name)) || lift.patterns.some((pattern) => thing.patterns.some((own) => own.source === pattern.source))
 }
 
+function standardAnywhere(sentence: StandardTypes.StandardCodeSentence): boolean {
+  return sentence.verb === 'listed' && sentence.things[0].kind === 'calls'
+}
+
 function standardFlatten(rules: StandardTypes.StandardRules | undefined): { statement: StandardTypes.StandardStatement, group?: string }[] {
   if (rules === undefined) {
     return []
@@ -196,7 +200,7 @@ export function standardCompile(rules: StandardTypes.StandardRules | undefined, 
         const lifted = sentences.filter((sentence) =>
           standardLifted[lift.verb].includes(sentence.verb)
           && standardThingMatches(thing, sentence.things[0], sentence.verb)
-          && (sentence.places.some((scope) => standardWithin(place, scope)) || (!sentence.scoped && place.kind === undefined)),
+          && (sentence.places.some((scope) => standardWithin(place, scope)) || ((!sentence.scoped || standardAnywhere(sentence)) && place.kind === undefined)),
         )
 
         if (lifted.length === 0) {

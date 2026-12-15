@@ -26,6 +26,21 @@ describe('arch/project-template', () => {
       },
       options: { ...options, template: '@acme/kit/templates/AGENTS.md' },
     },
+    {
+      name: 'a file that strays from a module template names the module',
+      filename: 'oxlint.config.ts',
+      code: 'export default {}',
+      files: {
+        'node_modules/@acme/kit/package.json': '{ "name": "@acme/kit" }',
+        'node_modules/@acme/kit/templates/AGENTS.md': '## Rules\n',
+        'AGENTS.md': '## Notes\n',
+      },
+      options: { ...options, template: '@acme/kit/templates/AGENTS.md' },
+      errors: [
+        'AGENTS.md:1 lacks the heading "## Rules"; add it where @acme/kit/templates/AGENTS.md has it.',
+        'AGENTS.md:1 the heading "## Notes" is not in @acme/kit/templates/AGENTS.md; delete it or rename it to one of the template\'s headings.',
+      ],
+    },
     { name: 'an absent file reports nothing', filename: 'oxlint.config.ts', code: 'export default {}', files: { 'templates/AGENTS.md': model }, options },
     {
       name: 'a template that cannot be found',

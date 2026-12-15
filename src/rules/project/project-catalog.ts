@@ -1,7 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 import { globSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import { optionsFirst } from '../../utils/options.utils.ts'
+import { optionsAll } from '../../utils/options.utils.ts'
 import type * as ProjectTypes from '../../types/project.types.ts'
 
 function projectCatalogRead(root: string, path: string): ProjectTypes.ProjectCatalogManifest | undefined {
@@ -98,8 +98,9 @@ function projectCatalogProblems({ root, file, sections = ['dependencies', 'devDe
 export const projectCatalog = defineRule({
   meta: {
     type: 'problem',
-    schema: [
-      {
+    schema: {
+      type: 'array',
+      items: {
         type: 'object',
         additionalProperties: false,
         properties: {
@@ -109,7 +110,7 @@ export const projectCatalog = defineRule({
         },
         required: ['root', 'file'],
       },
-    ],
+    },
     messages: {
       missing: '{{at}} "{{name}}" uses catalog: but the {{catalog}} in {{file}} has no "{{name}}" entry; add "{{name}}": "<version>" to it.',
       unused: '{{at}} the catalog entry "{{name}}" is used by no manifest; delete it or write "{{name}}": "{{version}}" where it is needed.',
@@ -120,7 +121,7 @@ export const projectCatalog = defineRule({
   createOnce(context) {
     return {
       Program() {
-        for (const { messageId, data } of projectCatalogProblems(optionsFirst<ProjectTypes.ProjectCatalogOptions>(context))) {
+        for (const { messageId, data } of optionsAll<ProjectTypes.ProjectCatalogOptions>(context).flatMap(projectCatalogProblems)) {
           context.report({
             loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
             messageId,
