@@ -12,6 +12,13 @@ describe('arch/comments-directives', () => {
     { name: 'no reason', code: '// oxlint-disable-next-line no-console\nconsole.log(1)', errors: ['directive'] },
     { name: 'an empty reason', code: '// oxlint-disable-next-line no-console --\nconsole.log(1)', errors: ['directive'] },
     { name: 'a bare file disable', code: '/* eslint-disable */\nconsole.log(1)', errors: ['directive'] },
+    {
+      name: 'a denied rule cannot be disabled, even with a reason',
+      code: '// oxlint-disable-next-line no-console, arch/standard -- legacy\nconsole.log(1)',
+      options: { deny: ['arch/standard'], message: 'Lift it with allowed(…).because() in oxlint.config.ts.' },
+      errors: ["'arch/standard' cannot be disabled in a comment. Lift it with allowed(…).because() in oxlint.config.ts."],
+    },
+    { name: 'other rules still disable with a reason', code: '// oxlint-disable-next-line no-console -- CLI output\nconsole.log(1)', options: { deny: ['arch/standard'] } },
     { name: 'one report per directive', code: 'a() // eslint-disable-line\nb() // oxlint-disable-line no-console', errors: ['directive', 'directive'] },
   ])('$name', (row) => testerRun(commentsDirectives, row))
 })

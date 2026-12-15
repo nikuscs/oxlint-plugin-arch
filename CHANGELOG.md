@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `arch/comments-directives`: new `deny` and `message` options; a comment can never disable a denied rule.
 - Sentences: `oxlint-plugin-arch/standard` exports `forbidden`, `required`, `only`, `exactly`, `listed`, `allowed`, `optional` and the nouns `imports`, `calls`, `keys`, `exports`, `files`, `syntax`, `json`, `lines`, `rule`; `preset({ rules, stack })` runs them ([docs/standard.md](docs/standard.md)).
 - `arch/standard` runs the sentences about code on every source file; `arch/project` runs the ones about JSON, text lines and files on `oxlint.config.ts`.
 - `arch/project-catalog`, `arch/project-workflow`, `arch/project-env`, `arch/project-template`, `arch/project-references` and `arch/project-consumers` check catalogs, the calling CI job, env examples, Markdown templates and references, and exports nobody or one component uses.

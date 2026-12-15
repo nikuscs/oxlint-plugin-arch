@@ -39,3 +39,8 @@ export interface CommentsDocblockOptions {
   names?: OptionsPattern
   message?: string
 }
+
+export interface CommentsDirectivesOptions {
+  deny?: string[]
+  message?: string
+}
