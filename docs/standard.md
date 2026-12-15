@@ -74,7 +74,7 @@ A place is a folder or a file glob relative to `root`: `src`, `src/domains/*/*.t
 
 | Sentence about | Runs in | Reports on |
 | --- | --- | --- |
-| `imports`, `calls`, `keys`, `exports`, `syntax`, `files` naming the linted file, `listed` into a source file | [`arch/standard`](rules/standard.md), every source file | the line to fix |
+| `imports`, `calls`, `keys`, `exports`, `syntax`, `files` naming the linted file (`forbidden`, `only`, the upper bound of `exactly`), `listed` into a source file | [`arch/standard`](rules/standard.md), every source file | the line to fix |
 | `json`, `lines`, `files` that must exist, `listed` into another file | [`arch/project`](rules/project.md), `oxlint.config.ts` | `oxlint.config.ts:1:1`, the real `file:line` first in the message |
 | `rule(id)` | that rule, in the place | where that rule reports |
 
@@ -84,7 +84,7 @@ Lint `oxlint.config.ts` itself for the project sentences to run (`oxlint oxlint.
 
 - **A lift names the same thing and a place inside the sentence's.** It lifts that thing there only; a lift that lifts nothing throws when the config loads. `allowed(rule(id))` turns the rule off in the place, `allowed(rule(id, options))` replaces its options, and either throws when no folder turns the rule on.
 - **An exact name replaces a glob.** `forbidden(imports('@scope/orpc/client')).outside(…)` takes that entry out of `forbidden(imports('@scope/*/client')).outside(…)`. Two exact sentences that give one entry different homes throw.
-- **One report per import or call.** When several sentences match, the one with the most specific place speaks.
+- **One report per import or call.** When several sentences match, a ban without `.outside()` speaks before one with homes; among those, an import reports the sentence of the widest place and a call the one of the narrowest, as `arch/boundaries-deny` does with inherited folders.
 - **A required call is part of the export's value.** `required(calls('Kit.layer')).in(exports('AppLayer').in('src/app.ts'))` follows the file's own constants, and the call's first name must be imported, so a shadowing local fails.
 - **`keys` are checked on every matching call in the file,** on its one object argument; a spread or a second object is reported as uncheckable. Keys say which options exist, never what they hold.
 - **`json`:** `only(json(p).is(v))` says every value at `p` is one of `v`; `required(json(p))` says each literal path exists, with `.is(v)` that its value (or an item of its array) is `v`. `sorted` and `same` judge the selected entries together. A key written twice in one object always fails. A path splits on dots; a key holding one goes in brackets, `scripts[lint:root]`.

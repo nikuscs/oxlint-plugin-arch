@@ -341,7 +341,7 @@ function presetStandardFolders(root: string, entries: ReturnType<typeof standard
   const folders: Record<string, PresetTypes.PresetFolder> = {}
 
   for (const entry of entries.filter((item) => !item.lift)) {
-    if (!/[*?{[]/.test(entry.place) && !existsSync(join(root, entry.place))) {
+    if (!/[*?{[]/.test(entry.place) && !presetStandardPresent(root, entry.place)) {
       continue
     }
 
@@ -368,10 +368,17 @@ function presetStandardLiftOverrides(entries: ReturnType<typeof standardCompile>
     }))
 }
 
-function presetStandardLifts(config: OxlintConfig, entries: ReturnType<typeof standardCompile>['rules']): void {
+function presetStandardPresent(root: string, place: string): boolean {
+  const segments = place.split('/')
+  const glob = segments.findIndex((segment) => /[*?{[]/.test(segment))
+
+  return existsSync(join(root, ...(glob === -1 ? segments : segments.slice(0, glob))))
+}
+
+function presetStandardLifts(root: string, config: OxlintConfig, entries: ReturnType<typeof standardCompile>['rules']): void {
   const rules = [config.rules ?? {}, ...(config.overrides ?? []).map((override) => override.rules ?? {})]
 
-  for (const entry of entries.filter((item) => item.lift)) {
+  for (const entry of entries.filter((item) => item.lift && presetStandardPresent(root, item.place))) {
     const enabled = rules.some((set) => {
       const value = set[entry.id]
 
@@ -387,7 +394,7 @@ function presetStandardLifts(config: OxlintConfig, entries: ReturnType<typeof st
 export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
   const compiled = standardCompile(config.rules, config.stack)
   const ruleFolders = presetStandardFolders(config.root ?? process.cwd(), compiled.rules)
-  const project = presetProject(Object.keys(ruleFolders).length === 0 ? config : { ...config, extends: [...(config.extends ?? []), { folders: ruleFolders }] })
+  const project = presetProject(Object.keys(ruleFolders).length === 0 ? config : { ...config, extends: [{ folders: ruleFolders }, ...(config.extends ?? [])] })
   const [root] = project.scopes
   const level = presetLevel(root)
 
@@ -432,7 +439,7 @@ export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
 
   const lifts = presetStandardLiftOverrides(compiled.rules)
 
-  presetStandardLifts({ rules: presetSeverity(presetCommonRules, level), overrides }, compiled.rules)
+  presetStandardLifts(project.root, { rules: presetSeverity(presetCommonRules, level), overrides }, compiled.rules)
   overrides.push(...lifts)
 
   if (compiled.code.length > 0) {

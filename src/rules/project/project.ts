@@ -2,7 +2,6 @@ import { defineRule } from '@oxlint/plugins'
 import { join } from 'node:path'
 import { optionsFirst } from '../../utils/options.utils.ts'
 import {
-  standardCode,
   standardFiles,
   standardJsonLabel,
   standardJsonParse,
@@ -37,13 +36,7 @@ function projectFiles(root: string, sentence: StandardTypes.StandardCodeSentence
     const lifted = projectLifted(sentence, place.file).flatMap((exemption) => exemption.names)
 
     for (const name of thing.names.filter((entry) => !lifted.includes(entry))) {
-      const found = standardFiles(root, place.file === '.' ? name : `${place.file}/${name}`)
-
-      if (sentence.verb === 'forbidden') {
-        for (const file of found.filter((entry) => !standardCode.test(entry))) {
-          say(`${file} is forbidden in ${place.file}.${end}`)
-        }
-      } else if (sentence.verb === 'listed') {
+      if (sentence.verb === 'listed') {
         const text = standardRead(join(root, place.file))
 
         for (const file of standardFiles(root, name)) {
@@ -51,7 +44,7 @@ function projectFiles(root: string, sentence: StandardTypes.StandardCodeSentence
             say(`${place.file} must list ${file}.${end}`)
           }
         }
-      } else if (found.length === 0) {
+      } else if (standardFiles(root, place.file === '.' ? name : `${place.file}/${name}`).length === 0) {
         say(`${place.file} must have the file ${name}.${end}`)
       }
     }

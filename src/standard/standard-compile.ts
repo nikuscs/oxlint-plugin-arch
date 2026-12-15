@@ -108,7 +108,7 @@ function standardSide(sentence: StandardTypes.StandardSentenceData, kind: Standa
   }
 
   const sides: Record<StandardTypes.StandardVerb, ('code' | 'project')[]> = {
-    forbidden: ['code', 'project'],
+    forbidden: ['code'],
     required: ['project'],
     only: ['code'],
     exactly: ['code', 'project'],

@@ -60,8 +60,20 @@ function standardActive(sentences: StandardTypes.StandardCodeSentence[], path: s
   )
 }
 
-function standardSpecific<T extends { active: StandardTypes.StandardActive }>(found: T[]): T | undefined {
-  return found.reduce<T | undefined>((best, item) => (!best || item.active.place.file.length > best.active.place.file.length ? item : best), undefined)
+function standardDepth(item: { active: StandardTypes.StandardActive }): number {
+  return item.active.place.file === '.' ? 0 : item.active.place.file.split('/').length
+}
+
+function standardPick<T extends { active: StandardTypes.StandardActive }>(found: T[], widest: boolean): T | undefined {
+  const banned = found.filter((item) => item.active.sentence.homes.length === 0)
+
+  return (banned.length > 0 ? banned : found).reduce<T | undefined>((best, item) => {
+    if (!best) {
+      return item
+    }
+
+    return (widest ? standardDepth(item) < standardDepth(best) : standardDepth(item) > standardDepth(best)) ? item : best
+  }, undefined)
 }
 
 function standardThing(active: StandardTypes.StandardActive): StandardTypes.StandardNounData {
@@ -265,7 +277,7 @@ export const standard = defineRule({
         return hit ? [{ active: item }] : []
       })
 
-      const best = standardSpecific(found)
+      const best = standardPick(found, true)
 
       if (best) {
         report(node, `'${source}' is forbidden ${best.active.where}.${standardEnd(best.active)}`)
@@ -315,7 +327,7 @@ export const standard = defineRule({
           return hit ? [{ active: item, name: hit }] : []
         })
 
-        const best = standardSpecific(found)
+        const best = standardPick(found, false)
 
         if (best) {
           report(call.callee, `'${best.name}' is forbidden ${best.active.where}.${standardEnd(best.active)}`)
@@ -365,6 +377,8 @@ export const standard = defineRule({
       })
     }
 
+    const selected = new Set<string>()
+
     for (const item of of('forbidden', 'syntax')) {
       for (const selector of standardThing(item).names) {
         if (standardExempt(item, selector, path)) {
@@ -373,7 +387,14 @@ export const standard = defineRule({
 
         const said = selector.length > 80 ? 'This syntax' : selector
 
-        add(selector, (node) => report(node, `${said} is forbidden ${item.where}.${standardEnd(item)}`))
+        add(selector, (node) => {
+          const key = `${node.start}:${node.end}:${selector}:${item.sentence.fix ?? ''}`
+
+          if (!selected.has(key)) {
+            selected.add(key)
+            report(node, `${said} is forbidden ${item.where}.${standardEnd(item)}`)
+          }
+        })
       }
     }
 
