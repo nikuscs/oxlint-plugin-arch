@@ -73,6 +73,11 @@ export interface ProjectReferencesOptions extends ProjectFileOptions {
   column?: string
 }
 
+export interface ProjectReferencesRow {
+  line: number
+  cells: string[]
+}
+
 export interface ProjectConsumersOptions {
   root: string
   scan: string[]
