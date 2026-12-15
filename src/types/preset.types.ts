@@ -3,6 +3,7 @@ import type { EffectYieldNameOptions } from './effect.types.ts'
 import type { FilesTopLevelEntry, FilesTopLevelOptions } from './files.types.ts'
 import type { NamingCaptureOptions, NamingImportsEntry, NamingLabelsEntry } from './naming.types.ts'
 import type { OptionsPattern } from './options.types.ts'
+import type { StandardRules } from './standard.types.ts'
 import type * as EffectTsgo from '@effect/tsgo/oxlint-presets'
 import type * as EffectLinteffect from '@opsydyn/oxlint-effect'
 import type { OxlintConfig, OxlintOverride } from 'oxlint'
@@ -316,6 +317,9 @@ export interface PresetConfig extends PresetFragment {
   root?: string
   detect?: boolean
   extends?: PresetFragment[]
+  rules?: StandardRules
+  stack?: readonly string[]
+  config?: string
 }
 
 export type PresetRecipe = PresetGroups & Partial<Record<symbol, string>>

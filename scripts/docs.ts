@@ -13,8 +13,10 @@ const families: Record<string, string> = {
   files: 'What a file may contain or export',
   layout: 'Layout a formatter leaves alone',
   naming: 'File, folder and export names',
+  project: 'Repository files: manifests, CI, env, Markdown',
   react: 'Components, effects, class names',
   schemas: 'Schema placement',
+  standard: 'The sentence language: forbidden, required, only, exactly, listed',
   tests: 'Test structure',
   types: 'Type placement and shape',
 }

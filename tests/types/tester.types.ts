@@ -24,6 +24,8 @@ export interface TesterPresetRow {
   sets?: PresetConfig['sets']
   extends?: PresetConfig['extends']
   detect?: boolean
+  rules?: PresetConfig['rules']
+  stack?: PresetConfig['stack']
   file: string
   rule: string
   expected: unknown

@@ -78,6 +78,7 @@ import { namingKeys } from './rules/naming/naming-keys.ts'
 import { namingLabels } from './rules/naming/naming-labels.ts'
 import { namingPairs } from './rules/naming/naming-pairs.ts'
 import { namingTypes } from './rules/naming/naming-types.ts'
+import { project } from './rules/project/project.ts'
 import { reactDynamicClasses } from './rules/react/react-dynamic-classes.ts'
 import { reactEmptyEffect } from './rules/react/react-empty-effect.ts'
 import { reactMemo } from './rules/react/react-memo.ts'
@@ -87,6 +88,7 @@ import { schemasInline } from './rules/schemas/schemas-inline.ts'
 import { schemasLocal } from './rules/schemas/schemas-local.ts'
 import { schemasRederive } from './rules/schemas/schemas-rederive.ts'
 import { schemasSingleUse } from './rules/schemas/schemas-single-use.ts'
+import { standard } from './rules/standard/standard.ts'
 import { testsAssertions } from './rules/tests/tests-assertions.ts'
 import { testsConcurrentDb } from './rules/tests/tests-concurrent-db.ts'
 import { testsModifiers } from './rules/tests/tests-modifiers.ts'
@@ -182,6 +184,7 @@ export default eslintCompatPlugin({
     'naming-labels': namingLabels,
     'naming-pairs': namingPairs,
     'naming-types': namingTypes,
+    project,
     'react-dynamic-classes': reactDynamicClasses,
     'react-empty-effect': reactEmptyEffect,
     'react-memo': reactMemo,
@@ -191,6 +194,7 @@ export default eslintCompatPlugin({
     'schemas-local': schemasLocal,
     'schemas-rederive': schemasRederive,
     'schemas-single-use': schemasSingleUse,
+    standard,
     'tests-assertions': testsAssertions,
     'tests-concurrent-db': testsConcurrentDb,
     'tests-modifiers': testsModifiers,

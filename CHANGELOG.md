@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Sentences: `oxlint-plugin-arch/standard` exports `forbidden`, `required`, `only`, `exactly`, `listed`, `allowed`, `optional` and the nouns `imports`, `calls`, `keys`, `exports`, `files`, `syntax`, `json`, `lines`, `rule`; `preset({ rules, stack })` runs them ([docs/standard.md](docs/standard.md)).
+- `arch/standard` runs the sentences about code on every source file; `arch/project` runs the ones about JSON, text lines and files on `oxlint.config.ts`.
+
 ## 0.13.11
 
 - `arch/layout-pipe`: new `allow` option. A pipe whose every step is a plain reference matching an allowed dotted name (`*` matches any text, e.g. `*.declared`) is not reported after a multi-line call. Call steps and other references still report.

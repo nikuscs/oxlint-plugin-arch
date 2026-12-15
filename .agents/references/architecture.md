@@ -27,6 +27,9 @@ src/
 │   ├── preset.constants.ts          group defaults and order, rule lists, fixed values
 │   ├── preset.utils.ts              override, scope, glob intersection and escape, folder merge, severity, optional plugin and file system helpers; PresetError
 │   └── groups/<group>.ts            one group: a builder returning overrides for the given settings
+├── standard/
+│   ├── standard.ts                  public entry (`./standard`): the sentence words, verbs, nouns, endings
+│   └── standard-compile.ts          sentences → the options of arch/standard, arch/project and rule() folders
 ├── types/<topic>.types.ts           every type and interface, one file per topic
 ├── utils/<topic>.utils.ts           logic two or more files share
 └── vendor/dillon-anti-slop/         forked upstream plugin; shared/ holds its own helpers
@@ -43,7 +46,7 @@ scripts/docs.ts                      generates the README group and rule tables
 oxlint.config.ts                     self-lint with the repo's own preset (imports dist)
 ```
 
-Families: `backend`, `boundaries`, `code`, `comments`, `copy`, `effect`, `files`, `layout`, `naming`, `react`, `schemas`, `tests`, `types`.
+Families: `backend`, `boundaries`, `code`, `comments`, `copy`, `effect`, `files`, `layout`, `naming`, `project`, `react`, `schemas`, `standard`, `tests`, `types`. `arch/standard` and `arch/project` are the family rules themselves.
 
 ## Naming
 

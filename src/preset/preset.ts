@@ -1,6 +1,7 @@
-import { globSync } from 'node:fs'
+import { existsSync, globSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { matchesGlob, posix } from 'node:path'
+import { join, matchesGlob, posix } from 'node:path'
+import { standardCompile } from '../standard/standard-compile.ts'
 import { backendGroup } from './groups/backend.ts'
 import { basicsGroup } from './groups/basics.ts'
 import { commentsGroup } from './groups/comments.ts'
@@ -336,8 +337,57 @@ function presetPlugins(project: PresetTypes.PresetProject): Pick<OxlintConfig, '
   return { plugins, jsPlugins, settings }
 }
 
+function presetStandardFolders(root: string, entries: ReturnType<typeof standardCompile>['rules']): PresetTypes.PresetFolders {
+  const folders: Record<string, PresetTypes.PresetFolder> = {}
+
+  for (const entry of entries.filter((item) => !item.lift)) {
+    if (!/[*?{[]/.test(entry.place) && !existsSync(join(root, entry.place))) {
+      continue
+    }
+
+    folders[entry.place] = { rules: { ...folders[entry.place]?.rules, [entry.id]: entry.options === undefined ? 'error' : ['error', entry.options] } }
+  }
+
+  return folders
+}
+
+function presetStandardLiftSeverity(entry: ReturnType<typeof standardCompile>['rules'][number]): 'off' | 'error' | ['error', object] {
+  if (entry.off) {
+    return 'off'
+  }
+
+  return entry.options === undefined ? 'error' : ['error', entry.options]
+}
+
+function presetStandardLiftOverrides(entries: ReturnType<typeof standardCompile>['rules']): OxlintOverride[] {
+  return entries
+    .filter((entry) => entry.lift)
+    .map((entry) => ({
+      files: entry.place === '.' ? ['**'] : [entry.place, `${entry.place}/**`],
+      rules: { [entry.id]: presetStandardLiftSeverity(entry) },
+    }))
+}
+
+function presetStandardLifts(config: OxlintConfig, entries: ReturnType<typeof standardCompile>['rules']): void {
+  const rules = [config.rules ?? {}, ...(config.overrides ?? []).map((override) => override.rules ?? {})]
+
+  for (const entry of entries.filter((item) => item.lift)) {
+    const enabled = rules.some((set) => {
+      const value = set[entry.id]
+
+      return value !== undefined && value !== 'off' && !(Array.isArray(value) && value[0] === 'off')
+    })
+
+    if (!enabled) {
+      throw new PresetError(`allowed(rule('${entry.id}')).in('${entry.place}') lifts nothing: no folder turns ${entry.id} on.`)
+    }
+  }
+}
+
 export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
-  const project = presetProject(config)
+  const compiled = standardCompile(config.rules, config.stack)
+  const ruleFolders = presetStandardFolders(config.root ?? process.cwd(), compiled.rules)
+  const project = presetProject(Object.keys(ruleFolders).length === 0 ? config : { ...config, extends: [...(config.extends ?? []), { folders: ruleFolders }] })
   const [root] = project.scopes
   const level = presetLevel(root)
 
@@ -378,6 +428,19 @@ export function preset(config: PresetTypes.PresetConfig): OxlintConfig {
     if (fileKey.folder.rules) {
       overrides.push({ files: [fileKey.pattern], rules: fileKey.folder.rules })
     }
+  }
+
+  const lifts = presetStandardLiftOverrides(compiled.rules)
+
+  presetStandardLifts({ rules: presetSeverity(presetCommonRules, level), overrides }, compiled.rules)
+  overrides.push(...lifts)
+
+  if (compiled.code.length > 0) {
+    overrides.push({ files: [`**/${presetExtensions}`], rules: { 'arch/standard': [level, { root: project.root, sentences: compiled.code }] } })
+  }
+
+  if (compiled.project.length > 0) {
+    overrides.push({ files: [config.config ?? 'oxlint.config.ts'], rules: { 'arch/project': [level, { root: project.root, sentences: compiled.project }] } })
   }
 
   return {

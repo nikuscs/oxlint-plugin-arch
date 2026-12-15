@@ -1,0 +1,145 @@
+import { describe, it } from 'vitest'
+import { project } from '../../../src/rules/project/project.ts'
+import { allowed, files, forbidden, json, lines, listed, only, optional, required, same, sorted } from '../../../src/standard/standard.ts'
+import { testerRun, testerSentences } from '../../utils/tester.utils.ts'
+
+describe('arch/project', () => {
+  it.each([
+    {
+      name: 'a version outside the allowed values fails with its line',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{\n  "dependencies": {\n    "a": "catalog:",\n    "b": "1.0.0"\n  }\n}\n' },
+      options: testerSentences([only(json('dependencies.*').is(['catalog:', 'workspace:*'])).in('package.json').fix('Move the version to the root catalog.')], 'project'),
+      errors: ['package.json:4 dependencies.b is "1.0.0": only "catalog:" or "workspace:*" here. Move the version to the root catalog.'],
+    },
+    {
+      name: 'a pattern value passes a matching version',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{ "catalog": { "kysely": "0.29.9" } }' },
+      options: testerSentences([only(json('catalog.*').is(/^\d+\.\d+\.\d+$/)).in('package.json')], 'project'),
+    },
+    {
+      name: 'a lift allows one value in one file',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'web/package.json': '{ "devDependencies": { "@emulators/core": "0.15.0" } }' },
+      options: testerSentences(
+        [
+          only(json('devDependencies.*').is('catalog:')).in('*/package.json'),
+          allowed(json('devDependencies[@emulators/core]').is('0.15.0')).in('web/package.json').because('Not on npm under the catalog.'),
+        ],
+        'project',
+      ),
+    },
+    {
+      name: 'a bracketed path holds a dotted key',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{\n  "scripts": {\n    "lint:root": "oxlint"\n  }\n}' },
+      options: testerSentences([required(json('scripts[lint:root]').is('oxlint oxlint.config.ts')).in('package.json')], 'project'),
+      errors: ['package.json:3 scripts[lint:root] is "oxlint": write "oxlint oxlint.config.ts".'],
+    },
+    {
+      name: 'a missing required path fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { '.fallowrc.json': '{}' },
+      options: testerSentences([required(json('extends').is('npm:kit/fallow.json')).in('.fallowrc.json')], 'project'),
+      errors: ['.fallowrc.json:1 must have extends set to "npm:kit/fallow.json".'],
+    },
+    {
+      name: 'a required value an array holds passes',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'knip.json': '{ "ignoreBinaries": ["infisical", "bun"] }' },
+      options: testerSentences([required(json('ignoreBinaries').is('infisical')).in('knip.json')], 'project'),
+    },
+    {
+      name: 'an optional lift drops one required path',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{}' },
+      options: testerSentences([required(json('scripts.i18n')).in('package.json'), optional(json('scripts.i18n')).in('package.json').because('No translations yet.')], 'project'),
+    },
+    {
+      name: 'unsorted keys fail',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{\n  "scripts": { "test": "x", "build": "y" }\n}' },
+      options: testerSentences([required(json('scripts').is(sorted)).in('package.json')], 'project'),
+      errors: ['package.json:2 scripts is not sorted: build goes before test.'],
+    },
+    {
+      name: 'values that differ fail same',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{\n  "catalog": {\n    "@kit/a": "1",\n    "@kit/b": "2"\n  }\n}' },
+      options: testerSentences([required(json('catalog[@kit/*]').is(same)).in('package.json')], 'project'),
+      errors: ['package.json:3 catalog[@kit/*] differ ("1", "2"): make them the same.'],
+    },
+    {
+      name: 'a key written twice always fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{\n  "name": "a",\n  "name": "b"\n}' },
+      options: testerSentences([required(json('name')).in('package.json')], 'project'),
+      errors: ['package.json:3 name is written twice.'],
+    },
+    {
+      name: 'JSONC comments and trailing commas parse',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'tsconfig.json': '{\n  // base\n  "extends": "kit/base.json",\n}' },
+      options: testerSentences([required(json('extends').is('kit/base.json')).in('tsconfig.json')], 'project'),
+    },
+    {
+      name: 'a forbidden value fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'package.json': '{ "private": false }' },
+      options: testerSentences([forbidden(json('private').is(false)).in('package.json')], 'project'),
+      errors: ['package.json:1 private is false: it is forbidden here.'],
+    },
+    {
+      name: 'a missing line fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'bunfig.toml': '[install]\nexact = true\n' },
+      options: testerSentences([required(lines(['exact = true', 'linker = "isolated"'])).in('bunfig.toml')], 'project'),
+      errors: ['bunfig.toml:1 must have the line linker = "isolated".'],
+    },
+    {
+      name: 'a forbidden line pattern fails with its line',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'src/icons.d.ts': "// icons\ndeclare module '~icons/*'\n" },
+      options: testerSentences([forbidden(lines(/declare\s+module\s+['"]~icons\//)).in('src/*.d.ts').fix('Use unplugin-icons/types/react.')], 'project'),
+      errors: ["src/icons.d.ts:2 declare module '~icons/*' is forbidden here. Use unplugin-icons/types/react."],
+    },
+    {
+      name: 'an absent file skips its lines',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: {},
+      options: testerSentences([required(lines('dist')).in('.gitignore')], 'project'),
+    },
+    {
+      name: 'a missing file fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'web/services/rpc.client.ts': '' },
+      options: testerSentences([required(files('seo.server.ts')).in('web/services').fix('Serve robots from seoFiles.')], 'project'),
+      errors: ['web/services must have the file seo.server.ts. Serve robots from seoFiles.'],
+    },
+    {
+      name: 'a manifest that does not list a component fails',
+      code: 'export default {}',
+      filename: 'oxlint.config.ts',
+      files: { 'ui/package.json': '{ "exports": { "./button": "./src/components/button.tsx" } }', 'ui/src/components/button.tsx': '', 'ui/src/components/card.tsx': '' },
+      options: testerSentences([listed(files('ui/src/components/*.tsx')).in('ui/package.json')], 'project'),
+      errors: ['ui/package.json must list ui/src/components/card.tsx.'],
+    },
+  ])('$name', (row) => testerRun(project, row))
+})

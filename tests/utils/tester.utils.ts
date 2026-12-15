@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, matchesGlob, resolve } from 'node:path'
 import { RuleTester } from 'oxlint/plugins-dev'
 import { preset } from '../../src/preset/preset.ts'
+import { standardCompile } from '../../src/standard/standard-compile.ts'
+import type { StandardOptions, StandardRules } from '../../src/types/standard.types.ts'
 import type * as TesterTypes from '../types/tester.types.ts'
 import type { Rule } from '@oxlint/plugins'
 
@@ -43,7 +45,7 @@ export function testerRun(rule: Rule, { name, code, filename = 'file.tsx', files
 }
 
 export function testerPreset(row: TesterTypes.TesterPresetRow): TesterTypes.TesterPresetValue {
-  const { tree, files, symlinks, link, folders, sets, detect, file, rule } = row
+  const { tree, files, symlinks, link, folders, sets, detect, file, rule, stack } = row
   const base = tree || files ? mkdtempSync(join(tmpdir(), 'arch-preset-')) : resolve(import.meta.dirname, '../..')
   const linked = `${base}-link`
 
@@ -72,6 +74,8 @@ export function testerPreset(row: TesterTypes.TesterPresetRow): TesterTypes.Test
       sets,
       extends: row.extends,
       detect,
+      rules: row.rules,
+      stack,
     })
 
     const testerMatches = (globs: string[] | undefined) => (globs ?? []).some((glob) => matchesGlob(file, glob))
@@ -90,4 +94,8 @@ export function testerPreset(row: TesterTypes.TesterPresetRow): TesterTypes.Test
       rmSync(linked, { force: true })
     }
   }
+}
+
+export function testerSentences(rules: StandardRules, side: 'code' | 'project' = 'code', stack: string[] = []): StandardOptions {
+  return { root: '<root>', sentences: standardCompile(rules, stack)[side] }
 }
