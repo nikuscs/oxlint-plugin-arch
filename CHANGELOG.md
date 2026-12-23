@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.12
 
 - `arch/comments-directives`: new `deny` and `message` options; a comment can never disable a denied rule.
 - Sentences: `oxlint-plugin-arch/standard` exports `forbidden`, `required`, `only`, `exactly`, `listed`, `allowed`, `optional` and the nouns `imports`, `calls`, `keys`, `exports`, `files`, `syntax`, `json`, `lines`, `rule`; `preset({ rules, stack })` runs them ([docs/standard.md](docs/standard.md)).
